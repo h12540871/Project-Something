@@ -88,12 +88,19 @@
           <p class="text-[11px] text-slate-500 mt-1">Used for AI-generated trading research notes & investment theses. Get key at <a href="https://openrouter.ai" target="_blank" class="text-amber-600 underline">openrouter.ai</a>.</p>
         </div>
 
-        <div class="flex items-center justify-between pt-2">
-          <div class="flex items-center gap-2">
-            <input type="checkbox" id="demo-mode-toggle" class="rounded bg-slate-50 border-slate-300 text-amber-600 focus:ring-0">
-            <label for="demo-mode-toggle" class="text-xs text-slate-700 cursor-pointer">Enable Demo Mode (Mock Real-Time Data if no keys)</label>
+        <div class="pt-2 border-t border-slate-200 flex flex-col gap-3">
+          <div id="smoke-test-results" class="hidden text-xs p-3 rounded border font-mono"></div>
+          <div class="flex items-center justify-between">
+            <button type="button" id="smoke-test-btn" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-mono rounded text-xs border border-slate-300 transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              Run API Smoke Test
+            </button>
+            <div class="flex items-center gap-2">
+              <input type="checkbox" id="demo-mode-toggle" class="rounded bg-slate-50 border-slate-300 text-amber-600 focus:ring-0">
+              <label for="demo-mode-toggle" class="text-xs text-slate-700 cursor-pointer">Demo Mode</label>
+            </div>
+            <button type="submit" class="px-4 py-2 bg-[#FFC72C] hover:bg-[#E5B120] text-slate-950 font-bold rounded text-xs transition shadow">Save & Apply</button>
           </div>
-          <button type="submit" class="px-4 py-2 bg-[#FFC72C] hover:bg-[#E5B120] text-slate-950 font-bold rounded text-xs transition shadow">Save & Apply</button>
         </div>
       </form>
     </div>
