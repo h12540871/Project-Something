@@ -112,9 +112,13 @@
         </h2>
         <form id="ticker-form" class="space-y-3">
           <div>
-            <label class="block text-xs font-mono text-slate-500 uppercase mb-1" for="ticker">Ticker Symbol</label>
-            <input id="ticker" name="ticker" type="text" value="AAPL" placeholder="e.g. AAPL, MSFT, TSLA" required 
-                   class="w-full bg-slate-50 border border-slate-300 rounded px-3 py-2 text-sm font-mono text-slate-900 uppercase focus:outline-none focus:border-amber-500" />
+            <label class="block text-xs font-mono text-slate-500 uppercase mb-1" for="ticker">Ticker, ISIN or Company</label>
+            <div class="relative">
+              <input id="ticker" name="ticker" type="text" value="AAPL" placeholder="e.g. AAPL, US0378331005, Nestle" required 
+                     class="w-full bg-slate-50 border border-slate-300 rounded px-3 py-2 text-sm font-mono text-slate-900 uppercase focus:outline-none focus:border-amber-500" autocomplete="off" />
+              <div id="search-dropdown" class="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded shadow-lg z-50 max-h-60 overflow-y-auto hidden"></div>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1">Search by stock ticker, ISIN code (e.g. US0378331005), or company name.</p>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
@@ -211,6 +215,52 @@
         </div>
       </div>
 
+      <!-- Key Figures & Fundamental Ratios Panel -->
+      <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <h3 class="text-sm font-semibold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            Key Figures & Fundamental Ratios (<span id="key-fig-ticker" class="font-mono text-amber-600">AAPL</span>)
+          </h3>
+          <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">Valuation & Fundamentals</span>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-1">
+          <div class="bg-slate-50 border border-slate-200 rounded p-3">
+            <span class="text-[11px] font-mono text-slate-500 uppercase">Market Cap</span>
+            <div id="kf-market-cap" class="text-sm font-bold font-mono text-slate-900 mt-1">—</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded p-3">
+            <span class="text-[11px] font-mono text-slate-500 uppercase">P/E Ratio (TTM)</span>
+            <div id="kf-pe" class="text-sm font-bold font-mono text-slate-900 mt-1">—</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded p-3">
+            <span class="text-[11px] font-mono text-slate-500 uppercase">Div Yield / Payout</span>
+            <div id="kf-div-yield" class="text-sm font-bold font-mono text-slate-900 mt-1">—</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded p-3">
+            <span class="text-[11px] font-mono text-slate-500 uppercase">52-Week Range</span>
+            <div id="kf-52w" class="text-sm font-bold font-mono text-slate-900 mt-1">—</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded p-3">
+            <span class="text-[11px] font-mono text-slate-500 uppercase">EPS (TTM)</span>
+            <div id="kf-eps" class="text-sm font-bold font-mono text-slate-900 mt-1">—</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded p-3">
+            <span class="text-[11px] font-mono text-slate-500 uppercase">Beta (Volatility)</span>
+            <div id="kf-beta" class="text-sm font-bold font-mono text-slate-900 mt-1">—</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded p-3">
+            <span class="text-[11px] font-mono text-slate-500 uppercase">Price / Book (P/B)</span>
+            <div id="kf-pb" class="text-sm font-bold font-mono text-slate-900 mt-1">—</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded p-3">
+            <span class="text-[11px] font-mono text-slate-500 uppercase">EV / EBITDA</span>
+            <div id="kf-ev-ebitda" class="text-sm font-bold font-mono text-slate-900 mt-1">—</div>
+          </div>
+        </div>
+      </div>
+
       <!-- Charts Section -->
       <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
@@ -265,23 +315,28 @@
           <div>
             <h3 class="text-sm font-semibold text-slate-800 uppercase tracking-wider flex items-center gap-2">
               <svg class="w-4 h-4 text-[#00A3E0]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z"></path></svg>
-              Earnings Call Protocol & Transcript Intelligence
+              Earnings Call Protocol & Yahoo Finance Intelligence
             </h3>
-            <p class="text-xs text-slate-500">AI-driven sentiment analysis, guidance tone, and Q&A extraction from earnings call transcripts</p>
+            <p class="text-xs text-slate-500">Access earnings transcripts from Yahoo Finance and run AI sentiment, guidance, and Q&A extraction</p>
           </div>
-          <div class="flex items-center gap-2">
-            <select id="earnings-preset" class="bg-slate-50 border border-slate-300 rounded px-2.5 py-1 text-xs font-mono text-slate-800 focus:outline-none focus:border-amber-500">
-              <option value="AAPL">AAPL Q3 Transcript</option>
-              <option value="MSFT">MSFT Q4 Transcript</option>
-              <option value="NVDA" selected>NVDA FY Q2 Transcript</option>
-              <option value="TSLA">TSLA Q2 Transcript</option>
-            </select>
+          <div class="flex items-center gap-2 flex-wrap">
+            <input type="text" id="earnings-ticker-input" value="NVDA" placeholder="Ticker (e.g. AAPL)" class="w-24 bg-slate-50 border border-slate-300 rounded px-2.5 py-1 text-xs font-mono text-slate-900 uppercase focus:outline-none focus:border-amber-500" />
+            <a id="yahoo-finance-link" href="https://finance.yahoo.com/quote/NVDA/earnings/" target="_blank" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded text-xs font-mono flex items-center gap-1 transition" title="Open Yahoo Finance Earnings page">
+              Yahoo Finance ↗
+            </a>
             <button id="analyze-earnings-btn" class="px-3 py-1 bg-[#FFC72C] hover:bg-[#E5B120] text-slate-950 font-bold rounded text-xs transition">Run Protocol Analysis</button>
           </div>
         </div>
 
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-mono text-slate-500 uppercase mb-1">Transcript Source (Paste from Yahoo Finance or use preset)</label>
+            <textarea id="earnings-transcript-input" rows="3" placeholder="Paste earnings call transcript from Yahoo Finance here, or leave empty to use built-in institutional transcript..." class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs font-mono text-slate-900 focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+        </div>
+
         <div id="earnings-results" class="space-y-4 text-sm text-slate-700 leading-relaxed min-h-[140px] flex flex-col justify-center">
-          <p class="text-slate-400 italic text-center">Select an earnings call transcript and click "Run Protocol Analysis" to extract sentiment, guidance, and key Q&A takeaways.</p>
+          <p class="text-slate-400 italic text-center">Enter any stock ticker, view its earnings on Yahoo Finance, paste the transcript above, and click "Run Protocol Analysis".</p>
         </div>
       </div>
 
