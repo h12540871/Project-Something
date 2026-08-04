@@ -820,11 +820,11 @@ As of the dashboard date **${latest.date || new Date().toISOString().split('T')[
 function renderResearchNote(note) {
   // Convert markdown-style bold/headers into clean HTML
   const formatted = note
-    .replace(/### (.*?)\n/g, '<h4 class="text-sm font-bold text-cyan-400 mt-3 mb-1 font-mono uppercase">$1</h4>')
-    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-slate-100 font-semibold">$1</strong>')
-    .replace(/- (.*?)\n/g, '<li class="ml-4 list-disc text-slate-300 my-1">$1</li>');
+    .replace(/### (.*?)\n/g, '<h4 class="text-sm font-bold text-slate-900 mt-3 mb-1 font-mono uppercase border-b border-slate-200 pb-1">$1</h4>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-slate-900 font-bold">$1</strong>')
+    .replace(/- (.*?)\n/g, '<li class="ml-4 list-disc text-slate-700 my-1">$1</li>');
 
-  resultsEl.innerHTML = `<div class="space-y-2 text-xs md:text-sm text-slate-300 font-sans leading-relaxed">${formatted}</div>`;
+  resultsEl.innerHTML = `<div class="space-y-2 text-xs md:text-sm text-slate-800 font-sans leading-relaxed bg-slate-50 border border-slate-200 p-4 rounded">${formatted}</div>`;
 }
 
 function renderWatchlistMini() {
