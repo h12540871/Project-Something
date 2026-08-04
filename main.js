@@ -419,10 +419,59 @@ async function fetchPriceData(ticker, apiKey) {
     .sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 
-// Deterministic Market Price Generator for Offline / Rate-Limit Fallback (Ensures consistent stock prices across model switches)
+// Deterministic Market Price Generator for Offline / Rate-Limit Fallback (Ensures consistent stock prices across model switches and any entered ticker)
 function generateDeterministicPriceData(ticker) {
   const data = [];
-  const basePrice = ticker === 'NVDA' ? 128.50 : ticker === 'MSFT' ? 445.20 : ticker === 'AAPL' ? 224.30 : ticker === 'TSLA' ? 248.90 : ticker === 'BTC/USD' ? 67450.00 : 150.00;
+  const basePrices = {
+    'NVDA': 212.63,
+    'MSFT': 445.20,
+    'AAPL': 224.30,
+    'TSLA': 248.90,
+    'AMZN': 185.40,
+    'GOOGL': 175.80,
+    'META': 512.10,
+    'NFLX': 680.50,
+    'SPY': 540.20,
+    'QQQ': 475.30,
+    'BTC/USD': 67450.00,
+    'ETH/USD': 3500.00,
+    'JPM': 210.50,
+    'V': 275.40,
+    'JNJ': 158.20,
+    'WMT': 72.50,
+    'PG': 168.30,
+    'MA': 465.10,
+    'UNH': 530.00,
+    'HD': 380.20,
+    'DIS': 95.40,
+    'AMD': 155.80,
+    'INTC': 22.40,
+    'PLTR': 24.50,
+    'COIN': 220.10,
+    'ARKK': 55.00,
+    'BA': 180.20,
+    // SIX Swiss Exchange Stocks
+    'NESN.SW': 88.50,
+    'ROG.SW': 245.00,
+    'NOVN.SW': 92.40,
+    'UBSG.SW': 28.50,
+    'ZURN.SW': 510.00,
+    'ABBN.SW': 48.20,
+    'SIKA.SW': 265.00,
+    'GEBN.SW': 540.00,
+    'SCMN.SW': 32.10,
+    'LONN.SW': 585.00
+  };
+
+  let basePrice = basePrices[ticker];
+  if (!basePrice) {
+    // Generate a robust deterministic pseudo-price for any arbitrary ticker symbol entered
+    let hash = 0;
+    for (let i = 0; i < ticker.length; i++) {
+      hash = (hash * 31 + ticker.charCodeAt(i)) % 10000;
+    }
+    basePrice = Number((25 + (hash % 525)).toFixed(2));
+  }
   
   const now = new Date();
   for (let i = 90; i >= 0; i--) {
