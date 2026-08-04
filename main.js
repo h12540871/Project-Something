@@ -392,7 +392,12 @@ async function runAnalysis(ticker) {
 // Twelve Data Fetch
 async function fetchPriceData(ticker, apiKey) {
   const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(ticker)}&interval=1day&outputsize=120&apikey=${apiKey}`;
-  const response = await fetch(url);
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (netErr) {
+    throw new Error('Network or CORS block reaching Twelve Data API');
+  }
   const body = await response.text();
   let raw;
   try {
@@ -451,6 +456,7 @@ function generateDeterministicPriceData(ticker) {
     'ARKK': 55.00,
     'BA': 180.20,
     // SIX Swiss Exchange Stocks
+    'VONN.SW': 62.50, // Vontobel Holding AG (SIX)
     'NESN.SW': 88.50,
     'ROG.SW': 245.00,
     'NOVN.SW': 92.40,
