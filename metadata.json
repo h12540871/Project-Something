@@ -1,0 +1,6 @@
+{
+  "name": "Vontobel Institutional Trading Terminal",
+  "description": "Professional Bank Vontobel AG trading and analytics terminal featuring real-time stock quotes, advanced technical indicators, earnings call protocol intelligence, interactive charts, and AI-powered research notes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

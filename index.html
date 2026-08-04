@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank Vontobel AG — Institutional Trading & Analytics Terminal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            vontobel: {
+              yellow: '#FFC72C',
+              magenta: '#E6007E',
+              azure: '#00A3E0',
+              navy: '#0F172A',
+              card: '#FFFFFF',
+              border: '#E2E8F0',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col selection:bg-[#FFC72C] selection:text-slate-950">
+
+  <!-- Top Navigation / Header (Vontobel Corporate Identity) -->
+  <header class="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-4 py-3 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded bg-[#FFC72C] flex items-center justify-center font-black text-slate-950 shadow-md shadow-amber-500/20 text-lg tracking-tighter">
+          VON
+        </div>
+        <div>
+          <h1 class="font-bold text-base tracking-wide text-slate-900 flex items-center gap-2">
+            VONTOBEL
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-800 border border-amber-300">Trading Desk v2.4</span>
+          </h1>
+          <p class="text-xs text-slate-500 font-mono">Bank Vontobel AG • Institutional Analytics & GenAI Research</p>
+        </div>
+      </div>
+
+      <!-- Quick Ticker Presets -->
+      <div class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 md:pb-0">
+        <span class="text-xs font-mono text-slate-500 uppercase mr-1">Presets:</span>
+        <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition" data-ticker="AAPL">AAPL</button>
+        <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition" data-ticker="MSFT">MSFT</button>
+        <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition" data-ticker="NVDA">NVDA</button>
+        <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition" data-ticker="TSLA">TSLA</button>
+        <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition" data-ticker="SPY">SPY</button>
+        <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition" data-ticker="BTC/USD">BTC/USD</button>
+      </div>
+
+      <!-- Settings & API Keys Button -->
+      <div class="flex items-center gap-2">
+        <button id="settings-toggle" class="px-3 py-1.5 text-xs font-mono rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+          API Config & Keys
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Settings Modal (Hidden by default) -->
+  <div id="settings-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-lg max-w-lg w-full p-6 shadow-2xl relative">
+      <button id="close-settings" class="absolute top-4 right-4 text-slate-400 hover:text-slate-900 font-mono text-sm">✕</button>
+      <h3 class="text-lg font-semibold text-slate-900 mb-1 flex items-center gap-2">
+        <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+        API Key Configuration
+      </h3>
+      <p class="text-xs text-slate-500 mb-4">Keys are securely stored in your browser session (`localStorage`) and sent directly to providers over HTTPS.</p>
+      
+      <form id="api-config-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-mono text-slate-700 uppercase mb-1" for="twelvedata-key">Twelve Data API Key</label>
+          <input type="password" id="twelvedata-key" placeholder="Enter Twelve Data key" class="w-full bg-slate-50 border border-slate-300 rounded px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-amber-500 font-mono" />
+          <p class="text-[11px] text-slate-500 mt-1">Free plan covers all US stocks & ETFs (8 req/min). Get one at <a href="https://twelvedata.com/pricing" target="_blank" class="text-amber-600 underline">twelvedata.com</a>.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-mono text-slate-700 uppercase mb-1" for="openrouter-key">OpenRouter API Key (AI Analyst)</label>
+          <input type="password" id="openrouter-key" placeholder="sk-or-..." class="w-full bg-slate-50 border border-slate-300 rounded px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-amber-500 font-mono" />
+          <p class="text-[11px] text-slate-500 mt-1">Used for AI-generated trading research notes & investment theses. Get key at <a href="https://openrouter.ai" target="_blank" class="text-amber-600 underline">openrouter.ai</a>.</p>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" id="demo-mode-toggle" class="rounded bg-slate-50 border-slate-300 text-amber-600 focus:ring-0">
+            <label for="demo-mode-toggle" class="text-xs text-slate-700 cursor-pointer">Enable Demo Mode (Mock Real-Time Data if no keys)</label>
+          </div>
+          <button type="submit" class="px-4 py-2 bg-[#FFC72C] hover:bg-[#E5B120] text-slate-950 font-bold rounded text-xs transition shadow">Save & Apply</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Content Layout -->
+  <main class="max-w-7xl mx-auto p-4 md:p-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+    <!-- Left Column: Search & Ticker Controls (1 col on lg) -->
+    <section class="lg:col-span-1 space-y-6">
+      <!-- Search Form Panel -->
+      <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
+        <h2 class="text-sm font-semibold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+          <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          Security Selector
+        </h2>
+        <form id="ticker-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-mono text-slate-500 uppercase mb-1" for="ticker">Ticker Symbol</label>
+            <input id="ticker" name="ticker" type="text" value="AAPL" placeholder="e.g. AAPL, MSFT, TSLA" required 
+                   class="w-full bg-slate-50 border border-slate-300 rounded px-3 py-2 text-sm font-mono text-slate-900 uppercase focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-mono text-slate-500 uppercase mb-1" for="timeframe">Interval</label>
+              <select id="timeframe" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:border-amber-500">
+                <option value="1day" selected>Daily (90d)</option>
+                <option value="1day-180">Daily (180d)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-slate-500 uppercase mb-1" for="ai-model">AI Model</label>
+              <select id="ai-model" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:border-amber-500">
+                <option value="anthropic/claude-sonnet-5" selected>Claude Sonnet 5</option>
+                <option value="openai/gpt-4o">GPT-4o</option>
+                <option value="deepseek/deepseek-chat">DeepSeek V3</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full mt-2 py-2.5 px-4 bg-[#FFC72C] hover:bg-[#E5B120] text-slate-950 font-bold rounded text-sm transition shadow-sm flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+            Execute Analysis
+          </button>
+        </form>
+      </div>
+
+      <!-- Quick Market Watchlist -->
+      <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
+        <h3 class="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3 flex items-center justify-between">
+          <span>Active Watchlist</span>
+          <span class="text-[10px] text-[#00A3E0] font-mono font-semibold">Real-Time Feed</span>
+        </h3>
+        <div id="watchlist-container" class="space-y-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Risk Calculator & Position Sizer -->
+      <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
+        <h3 class="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
+          <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+          Position Sizing & Risk Desk
+        </h3>
+        <div class="space-y-2 text-xs font-mono">
+          <div class="flex justify-between items-center text-slate-600">
+            <span>Account Capital ($):</span>
+            <input type="number" id="calc-capital" value="100000" class="w-28 bg-slate-50 border border-slate-300 rounded px-2 py-1 text-right text-slate-900" />
+          </div>
+          <div class="flex justify-between items-center text-slate-600">
+            <span>Risk per Trade (%):</span>
+            <input type="number" id="calc-risk-pct" value="1.0" step="0.1" class="w-28 bg-slate-50 border border-slate-300 rounded px-2 py-1 text-right text-slate-900" />
+          </div>
+          <div class="flex justify-between items-center text-slate-600">
+            <span>Stop Loss ($):</span>
+            <input type="number" id="calc-stop-loss" value="0" step="0.01" class="w-28 bg-slate-50 border border-slate-300 rounded px-2 py-1 text-right text-slate-900" />
+          </div>
+          <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-slate-900 font-bold">
+            <span>Recommended Shares:</span>
+            <span id="calc-shares" class="text-amber-600 font-mono text-sm">0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Main Analytics, Charts & AI Reports (3 cols on lg) -->
+    <section class="lg:col-span-3 space-y-6">
+
+      <!-- Top Header Metric Banner -->
+      <div id="metric-banner" class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="space-y-1">
+          <span class="text-xs font-mono text-slate-500 uppercase">Latest Price</span>
+          <div id="banner-price" class="text-2xl font-bold font-mono text-slate-900">$—</div>
+          <div id="banner-change" class="text-xs font-mono text-slate-500">—</div>
+        </div>
+        <div class="space-y-1">
+          <span class="text-xs font-mono text-slate-500 uppercase">Day Range (High / Low)</span>
+          <div id="banner-day-range" class="text-sm font-bold font-mono text-slate-800">$— / $—</div>
+          <div class="text-xs font-mono text-slate-500" id="banner-volume">Vol: —</div>
+        </div>
+        <div class="space-y-1">
+          <span class="text-xs font-mono text-slate-500 uppercase">Technical Indicators</span>
+          <div class="flex items-center gap-2">
+            <span id="badge-rsi" class="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 text-slate-700 border border-slate-300">RSI: —</span>
+            <span id="badge-macd" class="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 text-slate-700 border border-slate-300">MACD: —</span>
+          </div>
+          <div class="text-xs font-mono text-slate-500" id="banner-sma">SMA20: — | SMA50: —</div>
+        </div>
+        <div class="space-y-1 flex flex-col justify-between">
+          <span class="text-xs font-mono text-slate-500 uppercase">Consensus Signal</span>
+          <div id="banner-signal" class="text-sm font-bold font-mono px-2.5 py-1 rounded bg-slate-100 text-slate-800 border border-slate-300 text-center">
+            Awaiting Data
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Section -->
+      <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <div>
+            <h3 class="text-sm font-semibold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
+              Price Action & Technical Overlays
+            </h3>
+            <p class="text-xs text-slate-500">Close Price with Vontobel Yellow Highlight, 20-period SMA & Bollinger Bands</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="chart-toggle-btn px-2.5 py-1 text-xs font-mono rounded bg-[#FFC72C] text-slate-950 font-bold" data-overlay="sma">SMA 20/50</button>
+            <button class="chart-toggle-btn px-2.5 py-1 text-xs font-mono rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300" data-overlay="bollinger">Bollinger Bands</button>
+          </div>
+        </div>
+
+        <!-- Price Chart Canvas -->
+        <div class="relative h-72 w-full">
+          <canvas id="price-chart"></canvas>
+        </div>
+
+        <!-- Sub-chart: RSI Oscillator & Azure/Magenta -->
+        <div class="pt-4 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono text-slate-500 uppercase">Relative Strength Index (RSI 14) & MACD</span>
+            <span id="rsi-val" class="text-xs font-mono text-[#00A3E0] font-bold">RSI: —</span>
+          </div>
+          <div class="relative h-36 w-full">
+            <canvas id="oscillator-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Research Analyst Report (OpenRouter) -->
+      <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <h3 class="text-sm font-semibold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#E6007E]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+            GenAI Institutional Research Note & Trading Thesis
+          </h3>
+          <span class="text-xs font-mono px-2 py-0.5 rounded bg-[#E6007E]/10 text-[#E6007E] border border-[#E6007E]/30">Powered by OpenRouter</span>
+        </div>
+
+        <div id="results" class="space-y-4 text-sm text-slate-700 leading-relaxed min-h-[140px] flex flex-col justify-center">
+          <p class="text-slate-400 italic text-center">Enter a ticker and your OpenRouter API key (or enable Demo Mode) to generate an institutional-grade AI research note and trading recommendation.</p>
+        </div>
+      </div>
+
+      <!-- Earnings Call Protocol & Transcript Intelligence -->
+      <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <div>
+            <h3 class="text-sm font-semibold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#00A3E0]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z"></path></svg>
+              Earnings Call Protocol & Transcript Intelligence
+            </h3>
+            <p class="text-xs text-slate-500">AI-driven sentiment analysis, guidance tone, and Q&A extraction from earnings call transcripts</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="earnings-preset" class="bg-slate-50 border border-slate-300 rounded px-2.5 py-1 text-xs font-mono text-slate-800 focus:outline-none focus:border-amber-500">
+              <option value="AAPL">AAPL Q3 Transcript</option>
+              <option value="MSFT">MSFT Q4 Transcript</option>
+              <option value="NVDA" selected>NVDA FY Q2 Transcript</option>
+              <option value="TSLA">TSLA Q2 Transcript</option>
+            </select>
+            <button id="analyze-earnings-btn" class="px-3 py-1 bg-[#FFC72C] hover:bg-[#E5B120] text-slate-950 font-bold rounded text-xs transition">Run Protocol Analysis</button>
+          </div>
+        </div>
+
+        <div id="earnings-results" class="space-y-4 text-sm text-slate-700 leading-relaxed min-h-[140px] flex flex-col justify-center">
+          <p class="text-slate-400 italic text-center">Select an earnings call transcript and click "Run Protocol Analysis" to extract sentiment, guidance, and key Q&A takeaways.</p>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-4 px-6 text-center text-xs text-slate-500 font-mono">
+    Bank Vontobel AG — Trading Desk & Wealth Management Systems. Authorized Personnel Only.
+  </footer>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
